@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruit Fly Genetics · The Tiny-Wing Mystery</title>
+<style>
+:root{color-scheme:light;--ink:#172b3d;--blue:#12547b;--paper:#f1f6fa;--line:#c5d9e5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+header{background:#133451;color:white;padding:2.5rem max(1rem,calc((100% - 58rem)/2));}
+header p{margin:.35rem 0 0} h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.08;margin:.35rem 0}
+main{width:min(58rem,calc(100% - 2rem));margin:1.4rem auto 3rem}
+section{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,1.7rem);margin:1rem 0}
+h2,h3,p:first-child{margin-top:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.7rem}
+.card{text-align:center;background:#f2f8fb;border:1px solid var(--line);border-radius:.75rem;padding:.65rem}
+.card p{margin:.25rem 0}.card strong{display:block}
+.fly{position:relative;width:88px;height:76px;margin:.25rem auto;isolation:isolate}
+.thorax,.abdomen,.head,.wing,.leg{position:absolute;display:block}
+.abdomen{inset:39px 35px 4px;background:repeating-linear-gradient(#9e5a2e 0 5px,#502e22 6px 8px);border:1px solid #43291e;border-radius:50%}
+.thorax{inset:23px 34px 31px;background:#704127;border-radius:50%;z-index:2}
+.head{inset:12px 33px 49px;background:radial-gradient(circle at 22% 43%,#a42530 0 25%,transparent 28%),radial-gradient(circle at 78% 43%,#a42530 0 25%,#573624 28%);border-radius:50%;z-index:3}
+.wing{top:29px;width:23px;height:43px;background:linear-gradient(125deg,#f7fdff,#b6d4df);border:1px solid #527b8d;border-radius:65% 20% 65% 35%;z-index:1}
+.wing.left{left:20px;transform:rotate(30deg)}.wing.right{right:20px;transform:scaleX(-1) rotate(30deg)}
+.tiny .wing{top:32px;width:13px;height:15px}.tiny .left{left:24px;transform:rotate(65deg)}.tiny .right{right:24px;transform:scaleX(-1) rotate(65deg)}
+.leg{top:28px;left:24px;width:40px;height:21px;border-top:2px solid #704127;border-bottom:2px solid #704127;transform:rotate(17deg);border-radius:45%}
+.leg.alt{transform:rotate(-17deg)}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:.5rem;padding:.45rem .8rem;border:1px solid #7298ac;background:white}
+button{cursor:pointer}button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button:disabled{opacity:.55;cursor:default} :focus-visible{outline:3px solid #aa4c00;outline-offset:3px}
+.controls{display:flex;gap:.55rem;flex-wrap:wrap;margin:.8rem 0}
+.trace{min-height:9rem;background:#edf6fa;border-radius:.7rem;padding:1rem;margin:.8rem 0}
+.map{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-weight:650}
+.token{background:white;border:1px solid #7095aa;border-radius:1rem;padding:.2rem .7rem}
+.chromosome{display:inline-block;width:.49rem;height:1.5rem;vertical-align:middle;margin:.15rem .19rem;background:linear-gradient(#377599 0 37%,#ebcc86 37% 60%,#377599 60%);border-radius:.3rem;border:1px solid #295b77}.chromosome.vg{background:linear-gradient(#694572 0 37%,#e094ce 37% 60%,#694572 60%);border-color:#523058}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+table{border-collapse:collapse;margin:.6rem 0;width:100%;max-width:30rem}
+td,th{border:1px solid var(--line);padding:.45rem;text-align:center}th{background:#edf6fa}
+fieldset{margin:1rem 0;border:1px solid var(--line);border-radius:.6rem}
+legend{font-weight:650;padding:0 .35rem}
+.option{display:flex;gap:.5rem;align-items:baseline;padding:.45rem 0}
+.feedback{font-weight:650}.muted{color:#40596c}.gallery{display:flex;flex-wrap:wrap;gap:.4rem}
+.specimen{text-align:center;min-width:6.5rem;background:#f2f8fb;border-radius:.5rem;padding:.25rem;font-size:.8rem}.specimen .fly{margin:0 auto}
+a{color:#075578}
+.ebony .abdomen{background:repeating-linear-gradient(#3c3535 0 5px,#201c1c 6px 8px)}
+.ebony .thorax{background:#332929}.ebony .leg{border-color:#332929}
+.di-count,.di-square{max-width:none}
+@media(max-width:480px){.di-count,.di-square{font-size:.78rem}.di-count td,.di-count th,.di-square td,.di-square th{padding:.23rem}}
+</style>
+</head>
+<body>
+<header><p>BIOL C1000 · Inheritance</p><h1>Fruit Fly Genetics: The Tiny-Wing Mystery</h1><p>How can two fruit flies with full-sized wings have an offspring with tiny wings?</p></header>
+<main>
+<section aria-labelledby="mystery-title">
+<h2 id="mystery-title">Meet the parents</h2>
+<div class="cards" id="family"></div>
+<div id="mystery-actions" class="controls">
+<button type="button" class="primary" id="reveal" aria-expanded="false" aria-controls="mystery-result">Reveal the offspring</button>
+</div>
+<p id="prediction">Before you reveal the offspring, predict whether these parents could have a fly with vestigial wings.</p>
+<div id="mystery-result" hidden>
+<p>Their offspring has <strong>vestigial wings</strong>. Follow a copy of the <i>vestigial</i> gene from each parent to see how it happened.</p>
+<div id="trace" class="trace" aria-live="polite"></div>
+<div class="controls">
+<button id="step" type="button" class="primary">Step</button>
+<button id="play" type="button">Play</button>
+<button id="pause" type="button" disabled>Pause</button>
+<button id="replay" type="button">Replay</button>
+</div>
+</div>
+</section>
+<section aria-labelledby="cross-title">
+<h2 id="cross-title">Run the cross</h2>
+<p>Both parents have full-sized wings. Start with two carriers, then replace the sperm parent with a fly that carries two typical alleles. Predict what will happen before you run the new cross.</p>
+<label for="cross"><strong>Sperm parent’s alleles</strong></label>
+<select id="cross"><option value="carrier">+/vg · one typical and one recessive</option><option value="typical">+/+ · two typical alleles</option></select>
+<p class="muted">The egg parent stays +/vg. The opening mystery fly is a preset example. Your new flies come from independent random draws.</p>
+<div class="controls"><button type="button" class="primary" id="one">Generate 1 fly</button><button type="button" id="batch">Generate 20 flies</button><button type="button" id="reset">Clear tally</button></div>
+<p id="tally" role="status"></p>
+<p id="recent-note" class="muted" hidden>Most recent offspring (up to 12). The tally counts all flies from this run.</p>
+<div class="gallery" id="gallery"></div>
+<details><summary>Show Punnett square and expected probability</summary><div id="square"></div></details>
+</section>
+<section aria-labelledby="di-title">
+<h2 id="di-title">The second mystery · Wings and body color</h2>
+<p>Both parents have full-sized wings and tan bodies. Each carries one recessive <i>vestigial</i> allele (<b>vg</b>) and one recessive <i>ebony</i> allele (<b>e</b>). Since <i>vestigial</i> is on chromosome 2 and <i>ebony</i> is on chromosome 3, the two chromosome pairs assort independently as gametes form.</p>
+<div class="cards" id="di-phenotypes"></div>
+<p><strong>Predict:</strong> Which of these four offspring phenotypes do you expect to see most often?</p>
+<div class="controls">
+<button type="button" class="primary" id="di-one">Generate 1 fly</button>
+<button type="button" id="di-batch">Generate 20 flies</button>
+<button type="button" id="di-reset">Clear tally</button>
+</div>
+<div class="trace" id="di-trace" aria-live="polite">Generate offspring to see what the most recent fly inherited.</div>
+<p id="di-total" role="status"></p>
+<table class="di-count">
+<caption>Observed offspring and expected probabilities</caption>
+<thead><tr><th scope="col">Phenotype</th><th scope="col">Count</th><th scope="col">Observed</th><th scope="col">Expected</th></tr></thead>
+<tbody id="di-count"></tbody></table>
+<details><summary>Show the 4 × 4 Punnett square</summary>
+<p>Each parent can make four equally likely gametes. Each gamete has one allele for wing size and one for body color. A plus sign (+) represents the typical allele for that trait.</p>
+<table class="di-square" id="di-square"></table>
+</details>
+</section>
+<section aria-labelledby="quiz-title">
+<h2 id="quiz-title">Check your understanding</h2>
+<form id="quiz"></form>
+</section>
+<footer><p><strong>Model notes.</strong> The first cross follows a recessive <i>vestigial</i> allele on chromosome 2. The second adds a recessive <i>ebony</i> allele on chromosome 3. <b>+</b> marks the typical allele and <b>vg</b> marks the recessive allele modeled here. The simulation jumps from fertilization to the adult and assumes equal transmission and survival for the genotypes shown. Fly illustrations are schematic. <a href="https://flybase.org/reports/FBgn0003975.htm">FlyBase vestigial gene report</a> · <a href="https://flybase.org/flybase/associated_files/Experiments_with_Drosophila_for_Biology_Courses.pdf">FlyBase fruit fly teaching guide</a></p></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const full = 'Full-sized wings';
+const small = 'Vestigial wings';
+function fly(tiny, dark = false) {
+  return '<div aria-hidden="true" class="fly' + (tiny ? ' tiny' : '') + (dark ? ' ebony' : '') + '"><i class="leg"></i><i class="leg alt"></i><i class="abdomen"></i><i class="wing left"></i><i class="wing right"></i><i class="thorax"></i><i class="head"></i></div>';
+}
+function card(label, tiny) {
+  return '<div class="card"><strong>' + label + '</strong>' + fly(tiny) + '<p>' + (tiny ? small : full) + '</p></div>';
+}
+const parents = card('Egg parent', false) + card('Sperm parent', false);
+el('family').innerHTML = parents;
+const stages = [
+  ['Parent cells', 'Each parent has two copies of chromosome 2. Each carries one typical allele (+) and one recessive allele (vg).', ['Egg parent: +/vg', 'Sperm parent: +/vg']],
+  ['Make gametes', 'During meiosis, the copies separate. The egg and sperm in this example each received the chromosome 2 copy carrying vg.', ['Egg: vg', 'Sperm: vg']],
+  ['Fertilize', 'The egg and sperm combine. The fertilized egg now has one chromosome 2 copy from each parent.', ['Egg: vg', 'Sperm: vg', 'Fertilized egg: vg/vg']],
+  ['See the adult', 'As the offspring develops, the two recessive alleles result in vestigial wings in this model.', ['Offspring: vg/vg', 'Adult: vestigial wings']]
+];
+let stage = 0;
+let timer = null;
+function renderTrace() {
+  const [heading, description, labels] = stages[stage];
+  el('trace').innerHTML = '<h3>' + (stage + 1) + ' of ' + stages.length + ' · ' + heading + '</h3><div class="map">' +
+    labels.map(label => {
+      const alleles = label.split(': ')[1].split('/');
+      const chromosomes = stage === 3 && label.startsWith('Adult') ? fly(true) : alleles.map(allele =>
+        '<i aria-hidden="true" class="chromosome' + (allele === 'vg' ? ' vg' : '') + '"></i>').join('');
+      return '<span class="token">' + chromosomes + ' ' + label + '</span>';
+    }).join('') + '</div><p>' + description + '</p>';
+  el('step').disabled = stage === stages.length - 1;
+  el('play').disabled = timer !== null || stage === stages.length - 1;
+  el('pause').disabled = timer === null;
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  renderTrace();
+}
+function advance() {
+  stage += 1;
+  if (stage === stages.length - 1) pause();
+  else renderTrace();
+}
+el('reveal').onclick = () => {
+  el('family').innerHTML = parents + card('Mystery offspring', true);
+  el('prediction').hidden = true;
+  el('reveal').setAttribute('aria-expanded', 'true');
+  el('mystery-result').hidden = false;
+  renderTrace();
+  el('step').focus();
+  el('mystery-actions').hidden = true;
+};
+el('step').onclick = () => { pause(); advance(); };
+el('pause').onclick = pause;
+el('play').onclick = () => { timer = setInterval(advance, 3400); renderTrace(); };
+el('replay').onclick = () => { stage = 0; pause(); };
+
+const egg = ['+', 'vg'];
+const sperm = () => ['+', el('cross').value === 'carrier' ? 'vg' : '+'];
+function offspring(eggAllele, spermAllele) {
+  const alleles = [eggAllele, spermAllele].sort();
+  return { genotype: alleles.join('/'), tiny: alleles[0] === 'vg' };
+}
+let total = 0;
+let reduced = 0;
+let recent = [];
+function run(count) {
+  const spermAlleles = sperm();
+  for (let i = 0; i < count; i++) {
+    const fly = offspring(egg[Math.floor(Math.random() * 2)], spermAlleles[Math.floor(Math.random() * 2)]);
+    total += 1;
+    reduced += Number(fly.tiny);
+    recent.push(fly);
+  }
+  recent = recent.slice(-12);
+  renderCross();
+}
+function renderCross() {
+  el('tally').textContent = (total - reduced) + ' full-sized · ' + reduced + ' vestigial · ' + total + ' total' +
+    (total ? ' · ' + (100 * reduced / total).toFixed(1) + '% vestigial in this run' : '');
+  el('recent-note').hidden = !recent.length;
+  el('gallery').innerHTML = recent.map((item, index) => '<div class="specimen">Fly ' + (total - recent.length + index + 1) +
+    fly(item.tiny) + (item.tiny ? small : full) + '</div>').join('');
+  const columns = sperm();
+  const rows = egg.map(allele => '<tr><th scope="row">Egg ' + allele + '</th>' + columns.map(value => {
+    const item = offspring(allele, value);
+    return '<td>' + item.genotype + '<br>' + (item.tiny ? small : full) + '</td>';
+  }).join('') + '</tr>').join('');
+  const expected = columns[1] === 'vg' ? 25 : 0;
+  el('square').innerHTML = '<table><caption>Possible allele combinations</caption><thead><tr><th scope="col">Gametes</th>' +
+    columns.map(allele => '<th scope="col">Sperm ' + allele + '</th>').join('') + '</tr></thead><tbody>' + rows +
+    '</tbody></table><p>Expected chance of vestigial wings for each offspring: <strong>' + expected + '%</strong>.</p>';
+}
+function clearCross() { total = 0; reduced = 0; recent = []; renderCross(); }
+el('one').onclick = () => run(1);
+el('batch').onclick = () => run(20);
+el('reset').onclick = clearCross;
+el('cross').onchange = clearCross;
+renderCross();
+
+// Each entry pairs one chromosome 2 allele with one chromosome 3 allele.
+const diGametes = ['+', 'vg'].flatMap(wing => ['+', 'e'].map(body => [wing, body]));
+const diTypes = [
+  { label: 'Full-sized wings, tan body', tiny: false, dark: false },
+  { label: 'Full-sized wings, ebony body', tiny: false, dark: true },
+  { label: 'Vestigial wings, tan body', tiny: true, dark: false },
+  { label: 'Vestigial wings, ebony body', tiny: true, dark: true }
+];
+const diType = (egg, sperm) => 2 * Number(egg[0] === 'vg' && sperm[0] === 'vg') +
+  Number(egg[1] === 'e' && sperm[1] === 'e');
+const diExpected = diTypes.map((_, type) =>
+  diGametes.flatMap(egg => diGametes.map(sperm => diType(egg, sperm))).filter(index => index === type).length);
+const diCounts = diTypes.map(() => 0);
+const gameteLabel = gamete => gamete.join(' · ');
+el('di-phenotypes').innerHTML = diTypes.map(type => '<div class="card">' +
+  fly(type.tiny, type.dark) + '<strong>' + type.label + '</strong></div>').join('');
+
+function renderDiCounts() {
+  const total = diCounts.reduce((sum, count) => sum + count, 0);
+  el('di-total').textContent = 'Total simulated offspring: ' + total;
+  el('di-count').innerHTML = diTypes.map((type, index) => '<tr><th scope="row">' + type.label +
+    '</th><td>' + diCounts[index] + '</td><td>' + (total ? (100 * diCounts[index] / total).toFixed(1) + '%' : '—') +
+    '</td><td>' + diExpected[index] + '/16</td></tr>').join('');
+}
+function runDiCross(count) {
+  let egg;
+  let sperm;
+  let index;
+  for (let i = 0; i < count; i++) {
+    egg = diGametes[Math.floor(Math.random() * diGametes.length)];
+    sperm = diGametes[Math.floor(Math.random() * diGametes.length)];
+    index = diType(egg, sperm);
+    diCounts[index]++;
+  }
+  const type = diTypes[index];
+  el('di-trace').innerHTML = '<h3>Follow the most recent offspring</h3><div class="map">' +
+    '<span class="token">Egg: ' + gameteLabel(egg) + '</span><span class="token">Sperm: ' +
+    gameteLabel(sperm) + '</span></div><p>Offspring genotype: wings <strong>' + [egg[0], sperm[0]].sort().join('/') +
+    '</strong> · body color <strong>' + [egg[1], sperm[1]].sort().join('/') + '</strong></p>' +
+    '<div class="specimen">' + fly(type.tiny, type.dark) + '<strong>' + type.label + '</strong></div>';
+  renderDiCounts();
+}
+el('di-one').onclick = () => runDiCross(1);
+el('di-batch').onclick = () => runDiCross(20);
+el('di-reset').onclick = () => {
+  diCounts.fill(0);
+  el('di-trace').textContent = 'Generate offspring to see what the most recent fly inherited.';
+  renderDiCounts();
+};
+const diShortLabels = ['Full / tan', 'Full / ebony', 'Vestigial / tan', 'Vestigial / ebony'];
+el('di-square').innerHTML = '<caption>Wing size / body color for each gamete pair</caption>' +
+  '<thead><tr><th scope="col">Egg ↓<br>Sperm →</th>' +
+  diGametes.map(gamete => '<th scope="col">' + gameteLabel(gamete) + '</th>').join('') + '</tr></thead><tbody>' +
+  diGametes.map(egg => '<tr><th scope="row">' + gameteLabel(egg) + '</th>' +
+    diGametes.map(sperm => '<td>' + diShortLabels[diType(egg, sperm)] + '</td>').join('') +
+    '</tr>').join('') + '</tbody>';
+renderDiCounts();
+
+const questions = [
+  {
+    prompt: 'Two parents with full-sized wings produce an offspring with vestigial wings. What does that tell you about the parents in this model?',
+    choices: ['Only one parent carried vg.', 'Both parents carried vg and each passed it to this offspring.', 'Each parent passed on a typical allele.'],
+    correct: 1,
+    explanation: 'The offspring is vg/vg. One vg allele came from the egg and one came from the sperm.'
+  },
+  {
+    prompt: 'The first four offspring from two +/vg parents all have full-sized wings. What is the chance the next offspring will have vestigial wings?',
+    choices: ['0%', '50%', '25%', '100%'],
+    correct: 2,
+    explanation: 'Each fertilization is an independent draw. One of the four equally likely combinations is vg/vg.'
+  },
+  {
+    prompt: 'Why can a gamete carry vg for wing size and + for body color?',
+    choices: ['The genes are on different chromosomes, which assort independently.', 'Gametes receive two alleles for each gene.', 'Recessive alleles always travel together.'],
+    correct: 0,
+    explanation: 'Each gamete gets one copy of chromosome 2 and one of chromosome 3. The two chromosome pairs assort independently.'
+  },
+  {
+    prompt: 'When both parents carry one recessive allele for each trait, what is the chance an offspring has vestigial wings and an ebony body?',
+    choices: ['1 in 4', '3 in 16', '1 in 16', '9 in 16'],
+    correct: 2,
+    explanation: 'Each recessive phenotype has a 1/4 chance. With independent assortment, 1/4 × 1/4 = 1/16 for both.'
+  }
+];
+el('quiz').innerHTML = questions.map((question, i) =>
+  '<fieldset aria-describedby="feedback-' + i + '"><legend>' + (i + 1) + '. ' + question.prompt + '</legend>' +
+  question.choices.map((choice, j) => '<label class="option"><input type="radio" name="q' + i + '" value="' + j + '" required><span>' + choice + '</span></label>').join('') +
+  '<p id="feedback-' + i + '" class="feedback"></p></fieldset>').join('') +
+  '<button class="primary" type="submit">Check answers</button><p id="score" role="status"></p>';
+el('quiz').onsubmit = event => {
+  event.preventDefault();
+  const answers = new FormData(event.currentTarget);
+  let score = 0;
+  questions.forEach((question, i) => {
+    const correct = answers.get('q' + i) === String(question.correct);
+    score += Number(correct);
+    el('feedback-' + i).textContent = (correct ? 'Correct. ' : 'Review this one. ') + question.explanation;
+  });
+  el('score').textContent = 'Score: ' + score + ' of ' + questions.length + '. Feedback is shown below each question.';
+};
+el('quiz').onchange = () => {
+  questions.forEach((_, i) => { el('feedback-' + i).textContent = ''; });
+  el('score').textContent = '';
+};
+</script>
+</body>
+</html>
